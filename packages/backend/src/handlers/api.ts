@@ -9,6 +9,18 @@ const router = buildRouter();
  * API Gateway Cognito JWT authorizer; we read the verified `sub` claim as the user id.
  */
 export async function handler(event: APIGatewayProxyEventV2WithJWTAuthorizer): Promise<APIGatewayProxyStructuredResultV2> {
+  if (event.requestContext.http.method === 'OPTIONS') {
+    return {
+      statusCode: 204,
+      headers: {
+        'access-control-allow-origin': config.corsOrigin,
+        'access-control-allow-methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+        'access-control-allow-headers': 'authorization, content-type, x-timezone',
+        'access-control-max-age': '600',
+      },
+      body: '',
+    };
+  }
   const claims = event.requestContext.authorizer?.jwt?.claims ?? {};
   const sub = typeof claims.sub === 'string' ? claims.sub : null;
   let body: unknown;

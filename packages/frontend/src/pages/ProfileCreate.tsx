@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ArrowRight, BellRing, Briefcase, CheckCircle2, Globe, Sparkles, UserCheck } from 'lucide-react';
+import { ArrowRight, BellRing, Briefcase, CheckCircle2, Globe, UserCheck } from 'lucide-react';
 import { api, browserTimezone } from '../lib/api';
 import { cognitoEnabled, getAuthAccountHint } from '../lib/auth';
 import { qk, useInvalidateAll, useMe } from '../lib/hooks';
@@ -39,7 +39,6 @@ export function ProfileCreate() {
     timezone: browserTimezone,
     dueSoonDays: 3,
     emailReminders: false,
-    seedDemo: false,
   });
   const [initialized, setInitialized] = useState(false);
 
@@ -57,7 +56,6 @@ export function ProfileCreate() {
       timezone: me.settings.timezone || browserTimezone,
       dueSoonDays: me.settings.dueSoonDays ?? 3,
       emailReminders: Boolean(me.settings.emailReminders),
-      seedDemo: false,
     });
     setInitialized(true);
   }, [me, initialized, navState.name, navState.email, hint.name, hint.email]);
@@ -76,7 +74,6 @@ export function ProfileCreate() {
         emailReminders: form.emailReminders,
         profileCompleted: true,
       });
-      if (form.seedDemo) await api.seedDemo();
       return updated;
     },
     onSuccess: (updated) => {
@@ -310,25 +307,6 @@ export function ProfileCreate() {
                     </span>
                   </span>
                 </label>
-
-                {!me?.settings.profileCompleted && (
-                  <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-zinc-200 bg-zinc-50/60 px-3.5 py-3 text-sm hover:bg-zinc-50">
-                    <input
-                      type="checkbox"
-                      checked={form.seedDemo}
-                      onChange={(e) => setForm({ ...form, seedDemo: e.target.checked })}
-                      className="mt-0.5 size-4 rounded border-zinc-300 text-brand-600 focus:ring-brand-500"
-                    />
-                    <span className="flex-1">
-                      <span className="flex items-center gap-1.5 font-medium text-zinc-800">
-                        <Sparkles className="size-3.5 text-brand-500" /> Load sample workspace
-                      </span>
-                      <span className="block text-xs text-zinc-500">
-                        Populate 3 sample conversations and 12 commitments so you can explore the dashboard and graph immediately.
-                      </span>
-                    </span>
-                  </label>
-                )}
               </div>
             </section>
 

@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useMutation } from '@tanstack/react-query';
 import {
   ArrowRight,
   CalendarClock,
@@ -16,10 +15,8 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { addDays, compareByUrgency, computeStats, isOpen, summarizeProjects, summarizeReliability, type Activity, type CommitmentView } from '@promisegraph/shared';
-import { api } from '../lib/api';
 import { formatDate, formatLongDate, pct, relativeDue, timeAgo, today } from '../lib/format';
-import { useActivity, useCommitments, useConversations, useInvalidateAll, useMe, useProjects } from '../lib/hooks';
-import { toast } from '../lib/toast';
+import { useActivity, useCommitments, useConversations, useMe, useProjects } from '../lib/hooks';
 import { Avatar, Button, Card, CardHeader, EmptyState, ErrorState, Skeleton, cx } from '../components/ui';
 import { CommitmentDrawer, CommitmentRow, EMPTY_FILTERS, FilterBar, applyFilters, type FilterState } from '../components/commitments';
 
@@ -95,16 +92,7 @@ function UpcomingTimeline({ items, onOpen }: { items: CommitmentView[]; onOpen: 
 }
 
 function Onboarding() {
-  const invalidate = useInvalidateAll();
   const navigate = useNavigate();
-  const seed = useMutation({
-    mutationFn: api.seedDemo,
-    onSuccess: (r) => {
-      invalidate();
-      toast.success(`Loaded ${r.commitments} demo commitments from ${r.conversations} conversations`);
-    },
-    onError: (e: Error) => toast.error(e.message),
-  });
   return (
     <Card className="overflow-hidden">
       <div className="grid gap-8 p-8 md:grid-cols-[1.2fr_1fr] md:p-10">
@@ -120,11 +108,7 @@ function Onboarding() {
             <Button variant="primary" size="lg" icon={<MessageSquareText className="size-4" />} onClick={() => navigate('/app/capture')}>
               Capture a conversation
             </Button>
-            <Button size="lg" loading={seed.isPending} onClick={() => seed.mutate()}>
-              Load demo workspace
-            </Button>
           </div>
-          <p className="mt-3 text-xs text-zinc-400">Demo data is clearly marked and can be removed from Settings.</p>
         </div>
         <ol className="space-y-4 self-center">
           {[
