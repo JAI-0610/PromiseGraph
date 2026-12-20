@@ -20,7 +20,7 @@ export const config = {
   aiFallbackToLocal: env('AI_FALLBACK_TO_LOCAL', 'false') === 'true',
   bedrockModelId: env('BEDROCK_MODEL_ID', 'us.anthropic.claude-opus-5-5')!,
   bedrockAssistantModelId: env('BEDROCK_ASSISTANT_MODEL_ID', env('BEDROCK_MODEL_ID', 'us.anthropic.claude-opus-5-5'))!,
-  bedrockMaxTokens: Number(env('BEDROCK_MAX_TOKENS', '16000')),
+  bedrockMaxTokens: Number(env('BEDROCK_MAX_TOKENS', '4096')),
   storage: (env('STORAGE', isLambda ? 'dynamodb' : 'local') as 'dynamodb' | 'local'),
   tableName: env('TABLE_NAME', 'PromiseGraph')!,
   fileStorage: (env('FILE_STORAGE', isLambda ? 's3' : 'local') as 's3' | 'local'),
