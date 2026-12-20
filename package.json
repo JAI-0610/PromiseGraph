@@ -1,0 +1,20 @@
+{
+  "name": "promisegraph",
+  "private": true,
+  "version": "0.1.0",
+  "description": "PromiseGraph — AI-powered commitment intelligence platform",
+  "workspaces": [
+    "packages/shared",
+    "packages/backend",
+    "packages/frontend"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:api": "npm run dev --workspace @promisegraph/backend",
+    "dev:web": "npm run dev --workspace @promisegraph/frontend",
+    "build": "npm run build --workspace @promisegraph/backend && npm run build --workspace @promisegraph/frontend",
+    "test": "npm run test --workspace @promisegraph/shared && npm run test --workspace @promisegraph/backend",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "package:windows": "node scripts/package-windows.mjs"
+  }
+}

@@ -1,0 +1,57 @@
+PromiseGraph - how to start
+===========================
+
+You do not need to install anything. Everything PromiseGraph needs is inside this folder.
+It works on Windows 10 and Windows 11 (64-bit). No internet connection is needed.
+
+
+STARTING PROMISEGRAPH
+---------------------
+
+1. Make sure this folder has been EXTRACTED from the ZIP file.
+   (Right-click the ZIP file -> "Extract All..." -> "Extract".)
+
+2. Double-click "Start PromiseGraph".
+
+   If Windows shows a blue "Windows protected your PC" box:
+   click "More info", then "Run anyway".
+   If it asks "Do you want to run this file?", click "Run".
+
+3. A black window opens, and after a few seconds PromiseGraph opens
+   in your web browser.
+
+   If the browser does not open by itself, look in the black window for
+   the line "Address:" (normally http://127.0.0.1:4000) and type that
+   address into Chrome, Edge or Firefox.
+
+4. Keep the black window open while you use PromiseGraph.
+
+
+STOPPING PROMISEGRAPH
+---------------------
+
+Close the black window. Your data is saved automatically.
+
+
+TRYING THE DEMO
+---------------
+
+- The first time, click "Load demo workspace" to see example data.
+- To analyze your own conversation, click "New conversation",
+  paste the text (or click "Demo conversation"), then click
+  "Extract commitments". Check the results and click "Save".
+- To start over with empty data: Settings -> "Delete all my data".
+
+
+GOOD TO KNOW
+------------
+
+- Your data is stored only on this PC, in the "data" folder next to
+  "Start PromiseGraph". To keep your data when you get a new version,
+  copy the "data" folder into the new PromiseGraph folder.
+- PromiseGraph is only reachable from this PC. Other computers on
+  the network cannot see it.
+- This version finds commitments with built-in rules that run offline.
+  The screen says "Local rules" next to results. AI extraction with
+  Amazon Bedrock needs an AWS account and is set up separately.
+- Starting it twice is fine: it just opens the browser again.

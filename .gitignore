@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.aws-sam/
+.env
+.env.local
+packages/backend/.data/
+*.log
+.DS_Store
+release/
+/data/
+/.runtime/
