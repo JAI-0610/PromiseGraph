@@ -133,17 +133,27 @@ export const api = {
           ? 'application/x-subrip'
           : lower.endsWith('.csv')
             ? 'text/csv'
-            : lower.endsWith('.mp3')
-              ? 'audio/mpeg'
-              : lower.endsWith('.wav')
-                ? 'audio/wav'
-                : lower.endsWith('.m4a')
-                  ? 'audio/m4a'
-                  : lower.endsWith('.webm')
-                    ? 'audio/webm'
-                    : lower.endsWith('.ogg')
-                      ? 'audio/ogg'
-                      : 'text/plain';
+            : lower.endsWith('.png')
+              ? 'image/png'
+              : lower.endsWith('.jpg') || lower.endsWith('.jpeg')
+                ? 'image/jpeg'
+                : lower.endsWith('.webp')
+                  ? 'image/webp'
+                  : lower.endsWith('.mp4')
+                    ? 'video/mp4'
+                    : lower.endsWith('.mov')
+                      ? 'video/quicktime'
+                      : lower.endsWith('.mp3')
+                        ? 'audio/mpeg'
+                        : lower.endsWith('.wav')
+                          ? 'audio/wav'
+                          : lower.endsWith('.m4a')
+                            ? 'audio/m4a'
+                            : lower.endsWith('.webm')
+                              ? 'video/webm'
+                              : lower.endsWith('.ogg')
+                                ? 'audio/ogg'
+                                : 'text/plain';
     const p = await api.presign(file.name, contentType, file.size);
     const res = await fetch(p.uploadUrl, { method: 'PUT', headers: p.headers, body: file });
     if (!res.ok) throw new ApiError(res.status, 'upload_failed', 'Upload failed');

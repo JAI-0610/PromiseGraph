@@ -56,6 +56,7 @@ export function Capture() {
   const [date, setDate] = useState(today());
   const [project, setProject] = useState('');
   const [file, setFile] = useState<File | null>(null);
+  const [filePreviewUrl, setFilePreviewUrl] = useState<string | null>(null);
   const [audioFile, setAudioFile] = useState<File | null>(null);
   const [recording, setRecording] = useState(false);
   const [speakerTag, setSpeakerTag] = useState('');
@@ -103,10 +104,24 @@ export function Capture() {
 
   const pickFile = (f: File | undefined) => {
     if (!f) return;
-    if (!/\.(txt|md|vtt|srt|csv)$/i.test(f.name)) return toast.error('Supported files: .txt, .md, .vtt, .srt, .csv');
-    if (f.size > LIMITS.maxUploadBytes) return toast.error('Files are limited to 1 MB');
+    const isImg = /\.(png|jpe?g|webp)$/i.test(f.name);
+    const isVid = /\.(mp4|mov|webm)$/i.test(f.name);
+    const isTxt = /\.(txt|md|vtt|srt|csv)$/i.test(f.name);
+    if (!isImg && !isVid && !isTxt) {
+      return toast.error('Supported: .txt, .md, .vtt, .srt, .csv, screenshots (.png, .jpg, .webp), or screen recordings (.mp4, .mov, .webm)');
+    }
+    if (isVid && f.size > LIMITS.maxVideoUploadBytes) return toast.error('Screen recordings are limited to 50 MB');
+    if (isImg && f.size > LIMITS.maxImageUploadBytes) return toast.error('Screenshots are limited to 10 MB');
+    if (isTxt && f.size > LIMITS.maxUploadBytes) return toast.error('Text files are limited to 1 MB');
+    if (filePreviewUrl) URL.revokeObjectURL(filePreviewUrl);
     setFile(f);
-    f.text().then((t) => setText(t.slice(0, LIMITS.maxConversationChars)));
+    if (isImg || isVid) {
+      setFilePreviewUrl(URL.createObjectURL(f));
+      setText('');
+    } else {
+      setFilePreviewUrl(null);
+      f.text().then((t) => setText(t.slice(0, LIMITS.maxConversationChars)));
+    }
   };
 
   const pickAudio = (f: File | undefined) => {
@@ -233,28 +248,50 @@ export function Capture() {
                   dragging ? 'border-brand-400 bg-brand-50/50' : 'border-zinc-200 bg-zinc-50/50',
                 )}
               >
-                <input ref={fileInput} type="file" accept=".txt,.md,.vtt,.srt,.csv" className="hidden" onChange={(e) => pickFile(e.target.files?.[0])} />
+                <input
+                  ref={fileInput}
+                  type="file"
+                  accept=".txt,.md,.vtt,.srt,.csv,.png,.jpg,.jpeg,.webp,.mp4,.mov,.webm,image/*,video/*"
+                  className="hidden"
+                  onChange={(e) => pickFile(e.target.files?.[0])}
+                />
                 {file ? (
-                  <div className="flex items-center justify-center gap-3">
-                    <FileText className="size-5 text-brand-600" />
-                    <span className="text-sm font-medium">{file.name}</span>
-                    <span className="text-xs text-zinc-400">{(file.size / 1024).toFixed(1)} KB</span>
-                    <button
-                      onClick={() => {
-                        setFile(null);
-                        setText('');
-                      }}
-                      className="text-zinc-400 hover:text-zinc-700"
-                      aria-label="Remove file"
-                    >
-                      <X className="size-4" />
-                    </button>
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-center gap-3">
+                      <FileText className="size-5 text-brand-600" />
+                      <span className="text-sm font-medium">{file.name}</span>
+                      <span className="text-xs text-zinc-400">
+                        {file.size >= 1024 * 1024
+                          ? `${(file.size / (1024 * 1024)).toFixed(2)} MB`
+                          : `${(file.size / 1024).toFixed(1)} KB`}
+                      </span>
+                      <button
+                        onClick={() => {
+                          if (filePreviewUrl) URL.revokeObjectURL(filePreviewUrl);
+                          setFilePreviewUrl(null);
+                          setFile(null);
+                          setText('');
+                        }}
+                        className="text-zinc-400 hover:text-zinc-700"
+                        aria-label="Remove file"
+                      >
+                        <X className="size-4" />
+                      </button>
+                    </div>
+                    {filePreviewUrl && /\.(png|jpe?g|webp)$/i.test(file.name) && (
+                      <img src={filePreviewUrl} alt="Screenshot preview" className="mx-auto max-h-64 rounded-lg border border-zinc-200 object-contain" />
+                    )}
+                    {filePreviewUrl && /\.(mp4|mov|webm)$/i.test(file.name) && (
+                      <video src={filePreviewUrl} controls className="mx-auto max-h-64 rounded-lg border border-zinc-200 bg-black" />
+                    )}
                   </div>
                 ) : (
                   <>
                     <Upload className="mx-auto size-6 text-zinc-400" />
-                    <p className="mt-2 text-sm font-medium text-zinc-700">Drop a document here</p>
-                    <p className="mt-1 text-xs text-zinc-500">.txt, .md, .vtt, .srt or .csv · up to 1 MB · stored in {system?.fileStorage === 's3' ? 'Amazon S3' : 'local disk (dev)'}</p>
+                    <p className="mt-2 text-sm font-medium text-zinc-700">Drop a document, screenshot, or screen recording</p>
+                    <p className="mt-1 text-xs text-zinc-500">
+                      Docs (.txt, .md, .vtt, .srt, .csv) · Screenshots (.png, .jpg, .webp) · Screen recordings (.mp4, .mov, .webm) · stored in {system?.fileStorage === 's3' ? 'Amazon S3' : 'local disk (dev)'}
+                    </p>
                     <Button size="sm" className="mt-4" onClick={() => fileInput.current?.click()}>
                       Browse files
                     </Button>
@@ -319,7 +356,7 @@ export function Capture() {
               </div>
             ) : null}
 
-            {(tab !== 'upload' || file) && !(tab === 'audio' && audioFile) && (
+            {(tab !== 'upload' || (file && !filePreviewUrl)) && !(tab === 'audio' && audioFile) && (
               <div>
                 <div className="mb-1.5 flex items-center justify-between">
                   <Label htmlFor="conv-text">{tab === 'upload' ? 'Preview' : 'Conversation'}</Label>

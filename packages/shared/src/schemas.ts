@@ -10,7 +10,9 @@ export const LIMITS = {
   maxSourceTextChars: 2_000,
   maxQuestionChars: 500,
   maxUploadBytes: 1_000_000,
+  maxImageUploadBytes: 10_000_000,
   maxAudioUploadBytes: 25_000_000,
+  maxVideoUploadBytes: 50_000_000,
   maxCandidatesPerSave: 100,
 } as const;
 
@@ -115,6 +117,18 @@ export const assistantQuerySchema = z.object({
   timezone: timezone.optional(),
 });
 
+export const IMAGE_CONTENT_TYPES = [
+  'image/png',
+  'image/jpeg',
+  'image/webp',
+] as const;
+
+export const VIDEO_CONTENT_TYPES = [
+  'video/mp4',
+  'video/quicktime',
+  'video/webm',
+] as const;
+
 export const AUDIO_CONTENT_TYPES = [
   'audio/mpeg',
   'audio/mp3',
@@ -139,12 +153,17 @@ export const TEXT_CONTENT_TYPES = [
 export const presignRequestSchema = z
   .object({
     fileName: z.string().trim().min(1).max(200),
-    contentType: z.enum([...TEXT_CONTENT_TYPES, ...AUDIO_CONTENT_TYPES]),
-    size: z.number().int().positive().max(LIMITS.maxAudioUploadBytes),
+    contentType: z.enum([...TEXT_CONTENT_TYPES, ...IMAGE_CONTENT_TYPES, ...AUDIO_CONTENT_TYPES, ...VIDEO_CONTENT_TYPES]),
+    size: z.number().int().positive().max(LIMITS.maxVideoUploadBytes),
   })
   .refine(
-    (v) => (AUDIO_CONTENT_TYPES as readonly string[]).includes(v.contentType) || v.size <= LIMITS.maxUploadBytes,
-    { message: `Text files are limited to ${LIMITS.maxUploadBytes.toLocaleString()} bytes`, path: ['size'] },
+    (v) => {
+      if ((VIDEO_CONTENT_TYPES as readonly string[]).includes(v.contentType)) return v.size <= LIMITS.maxVideoUploadBytes;
+      if ((AUDIO_CONTENT_TYPES as readonly string[]).includes(v.contentType)) return v.size <= LIMITS.maxAudioUploadBytes;
+      if ((IMAGE_CONTENT_TYPES as readonly string[]).includes(v.contentType)) return v.size <= LIMITS.maxImageUploadBytes;
+      return v.size <= LIMITS.maxUploadBytes;
+    },
+    { message: 'Uploaded file exceeds the size limit for its file type', path: ['size'] },
   );
 
 export const followUpRequestSchema = z.object({

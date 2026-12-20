@@ -21,13 +21,21 @@ interface TranscribeJson {
 }
 
 export function isAudioKey(key: string): boolean {
-  return /\.(mp3|wav|m4a|webm|ogg)$/i.test(key);
+  return /\.(mp3|wav|m4a|webm|ogg|mp4|mov)$/i.test(key);
+}
+
+export function isImageKey(key: string): boolean {
+  return /\.(png|jpe?g|webp)$/i.test(key);
+}
+
+export function isVideoKey(key: string): boolean {
+  return /\.(mp4|mov|webm)$/i.test(key);
 }
 
 function mediaFormatForKey(key: string): MediaFormat {
   const lower = key.toLowerCase();
   if (lower.endsWith('.wav')) return 'wav';
-  if (lower.endsWith('.m4a')) return 'mp4';
+  if (lower.endsWith('.m4a') || lower.endsWith('.mp4') || lower.endsWith('.mov')) return 'mp4';
   if (lower.endsWith('.webm')) return 'webm';
   if (lower.endsWith('.ogg')) return 'ogg';
   return 'mp3';

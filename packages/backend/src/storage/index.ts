@@ -19,6 +19,7 @@ export interface ObjectStorage {
   readonly kind: 's3' | 'local-disk';
   presignUpload(userId: string, fileName: string, contentType: string): Promise<PresignedUpload>;
   readText(userId: string, key: string): Promise<string>;
+  readBytes(userId: string, key: string): Promise<Uint8Array>;
   deleteObject(userId: string, key: string): Promise<void>;
   deleteUserUploads(userId: string): Promise<void>;
 }
@@ -50,6 +51,15 @@ class S3Storage implements ObjectStorage {
     const r = await this.s3.send(new GetObjectCommand({ Bucket: this.bucket, Key: key }));
     if ((r.ContentLength ?? 0) > LIMITS.maxUploadBytes) throw badRequest('Uploaded file is too large');
     return (await r.Body?.transformToString('utf-8')) ?? '';
+  }
+
+  async readBytes(userId: string, key: string) {
+    assertOwnedKey(userId, key);
+    const r = await this.s3.send(new GetObjectCommand({ Bucket: this.bucket, Key: key }));
+    if ((r.ContentLength ?? 0) > LIMITS.maxImageUploadBytes) throw badRequest('Uploaded image is too large');
+    const bytes = await r.Body?.transformToByteArray();
+    if (!bytes) throw badRequest('Uploaded file is empty');
+    return bytes;
   }
 
   async deleteObject(userId: string, key: string) {
@@ -110,6 +120,13 @@ export class LocalDiskStorage implements ObjectStorage {
     const p = this.pathFor(key);
     if (!existsSync(p)) throw badRequest('Uploaded document not found');
     return readFileSync(p, 'utf8');
+  }
+
+  async readBytes(userId: string, key: string) {
+    assertOwnedKey(userId, key);
+    const p = this.pathFor(key);
+    if (!existsSync(p)) throw badRequest('Uploaded file not found');
+    return new Uint8Array(readFileSync(p));
   }
 
   async deleteObject(userId: string, key: string) {

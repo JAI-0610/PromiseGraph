@@ -172,6 +172,35 @@ export class BedrockProvider implements AiProvider {
     return { answer: data.answer, referencedIds: data.referenced_ids, modelId: this.assistantModelId };
   }
 
+  async extractTextFromImage(bytes: Uint8Array, format: 'png' | 'jpeg' | 'webp'): Promise<string> {
+    try {
+      const out = await this.client.send(
+        new ConverseCommand({
+          modelId: this.modelId,
+          messages: [
+            {
+              role: 'user',
+              content: [
+                { image: { format, source: { bytes } } },
+                {
+                  text: 'Transcribe all visible text from this screenshot verbatim. Preserve speaker names as "Name: message" lines where visible (for chats, emails, meeting notes, or task boards). Output only the transcribed text with no commentary.',
+                },
+              ],
+            },
+          ],
+          inferenceConfig: { maxTokens: this.maxTokens },
+        }),
+      );
+      const text = (out.output?.message?.content ?? []).map((b) => b.text ?? '').join('\n').trim();
+      if (!text) throw new AiProviderError('No readable text found in screenshot.');
+      return text;
+    } catch (err) {
+      if (err instanceof AiProviderError) throw err;
+      log.error('bedrock.vision_error', { modelId: this.modelId, ...errorFields(err) });
+      throw new AiProviderError('Failed to read text from screenshot via Amazon Bedrock.', err);
+    }
+  }
+
   async draftFollowUp(input: FollowUpInput): Promise<ProviderFollowUp> {
     const data = await this.structuredCall(
       this.assistantModelId,
