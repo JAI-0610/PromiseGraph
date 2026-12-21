@@ -9,22 +9,6 @@ import { useConversations, useInvalidateAll, useProjects, useSystem } from '../l
 import { toast } from '../lib/toast';
 import { Badge, Button, Card, CardHeader, Input, Label, ProviderBadge, Textarea, cx } from '../components/ui';
 
-const DEMO = `Alex: I'll finish the payment integration by Friday.
-
-John: I'll review the code tomorrow.
-
-Sarah: I'll send the final design before Monday.
-
-Alex: I'll also fix the authentication issue next Tuesday.`;
-
-const TRICKY = `Maria: Can you send over the contract draft?
-Dev: Sure — Maria, I'll send the contract draft by Wednesday.
-Tom: We should probably refactor the billing module at some point.
-Tom: If I get time I'll look at the flaky checkout test.
-Dev: I'm going to lunch, back in an hour.
-Lena: I'll try to finish the onboarding copy this week.
-Action item: Priya to update the incident runbook by Dec 20`;
-
 const TABS: { id: ConversationSourceType; label: string; icon: React.ReactNode; placeholder: string }[] = [
   { id: 'paste', label: 'Chat / email', icon: <MessageSquareText className="size-4" />, placeholder: 'Alex: I’ll send the proposal tomorrow.\nJohn: Thanks! I’ll review it by Friday.' },
   { id: 'meeting-notes', label: 'Meeting notes', icon: <NotebookPen className="size-4" />, placeholder: 'Sprint planning — Dec 12\n- Action item: Priya to update the runbook by Friday\n- Alex will ship the hotfix tomorrow' },
@@ -360,16 +344,6 @@ export function Capture() {
               <div>
                 <div className="mb-1.5 flex items-center justify-between">
                   <Label htmlFor="conv-text">{tab === 'upload' ? 'Preview' : 'Conversation'}</Label>
-                  {tab !== 'upload' && (
-                    <div className="flex gap-1">
-                      <Button size="sm" variant="ghost" icon={<Sparkles className="size-3.5" />} onClick={() => { setText(DEMO); setTitle('Payments stand-up'); setProject('Project Alpha'); }}>
-                        Demo conversation
-                      </Button>
-                      <Button size="sm" variant="ghost" onClick={() => { setText(TRICKY); setTitle('Tricky examples'); }}>
-                        Tricky examples
-                      </Button>
-                    </div>
-                  )}
                 </div>
                 <Textarea
                   id="conv-text"

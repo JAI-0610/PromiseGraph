@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { CalendarClock, Cloud, Database, Sparkles, Trash2, User } from 'lucide-react';
+import { CalendarClock, Cloud, Database, Trash2, User } from 'lucide-react';
 import { api, browserTimezone } from '../lib/api';
 import { qk, useInvalidateAll, useMe, useSystem } from '../lib/hooks';
 import { toast } from '../lib/toast';
@@ -60,14 +60,6 @@ export function Settings() {
       qc.setQueryData(qk.me, p);
       invalidate();
       toast.success('Settings saved');
-    },
-    onError: (e: Error) => toast.error(e.message),
-  });
-  const seed = useMutation({
-    mutationFn: api.seedDemo,
-    onSuccess: (r) => {
-      invalidate();
-      toast.success(`Demo data loaded: ${r.commitments} commitments, ${r.notifications} reminders`);
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -216,17 +208,8 @@ export function Settings() {
 
       <Card>
         <CardHeader title="Data" icon={<Database className="size-4" />} />
-        <div className="space-y-4 p-5">
+        <div className="p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p className="text-sm font-medium">Demo workspace</p>
-              <p className="text-sm text-zinc-500">Loads three realistic past conversations with overdue, due-soon and completed promises. Replaces previous demo data only.</p>
-            </div>
-            <Button icon={<Sparkles className="size-4" />} loading={seed.isPending} onClick={() => seed.mutate()}>
-              Load demo data
-            </Button>
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 pt-4">
             <div>
               <p className="text-sm font-medium text-rose-700">Delete all my data</p>
               <p className="text-sm text-zinc-500">Permanently deletes your conversations, commitments, projects, activity and reminders.</p>

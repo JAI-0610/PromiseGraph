@@ -31,7 +31,6 @@ import {
 import { getOrCreateProfile, viewsFor } from '../services/core';
 import { runDeadlineMonitor } from '../services/monitor';
 import { createProject, deleteProject, listProjectSummaries, updateProject } from '../services/projects';
-import { seedDemoData } from '../services/seed';
 import { Router, parseBody } from './router';
 
 export function buildRouter(): Router {
@@ -78,8 +77,6 @@ export function buildRouter(): Router {
     await getStorage().deleteUserUploads(user.userId);
     return { deleted };
   });
-
-  r.post('/demo/seed', async ({ user }) => seedDemoData(await getOrCreateProfile(user)));
 
   // ---- conversations & extraction
   r.get('/conversations', async ({ user }) => listConversationSummaries(user.userId));
